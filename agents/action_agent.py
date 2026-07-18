@@ -16,7 +16,8 @@ logger = structlog.get_logger()
 
 
 def _queue_human_review(state: GraphState, reason: str) -> None:
-    path = Path("./data/audit/human_review.jsonl")
+    settings = get_settings()
+    path = Path(settings.review_queue_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     record = {
         "run_id": state.run_id,

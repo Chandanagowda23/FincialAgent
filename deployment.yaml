@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: finops-sentinel-api
+  labels:
+    app: finops-sentinel
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: finops-sentinel
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: finops-sentinel
+    spec:
+      containers:
+        - name: api
+          image: finops-sentinel:latest
+          imagePullPolicy: IfNotPresent
+          command: ["/app/entrypoint.sh"]
+          args: ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+          env:
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: finops-sentinel-secrets
+                  key: openai_api_key
+            - name: SEC_USER_AGENT
+              value: "FinOpsSentinel/1.0 (deploy@example.com)"
+            - name: CHROMA_PERSIST_DIR
+              value: "/data/chroma"
+            - name: MEMO_DIR
+              value: "/data/memos"
+            - name: AUDIT_LOG_PATH
+              value: "/data/audit/events.jsonl"
+            - name: REVIEW_QUEUE_PATH
+              value: "/data/audit/human_review.jsonl"
+            - name: REVIEW_LOG_PATH
+              value: "/data/audit/review_decisions.jsonl"
+            - name: WATCHLIST
+              value: "AAPL,MSFT,NVDA"
+            - name: LOG_LEVEL
+              value: "INFO"
+          ports:
+            - containerPort: 8000
+          volumeMounts:
+            - name: data-storage
+              mountPath: /data
+      volumes:
+        - name: data-storage
+          persistentVolumeClaim:
+            claimName: finops-sentinel-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: finops-sentinel-api
+spec:
+  selector:
+    app: finops-sentinel
+  ports:
+    - port: 80
+      targetPort: 8000
+  type: ClusterIP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: finops-sentinel-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

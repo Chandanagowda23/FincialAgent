@@ -127,7 +127,8 @@ def recent_audit(limit: int = 50) -> dict[str, list]:
 
 @app.get("/review/queue")
 def review_queue(limit: int = 50) -> dict[str, list]:
-    path = Path("./data/audit/human_review.jsonl")
+    settings = get_settings()
+    path = Path(settings.review_queue_path)
     if not path.exists():
         return {"items": []}
     lines = path.read_text(encoding="utf-8").strip().splitlines()

@@ -25,4 +25,7 @@ run-ui:
 	streamlit run frontend/app.py --server.port 8501
 
 docker:
-	docker compose up --build
+	docker compose up --build --remove-orphans
+
+docker-down:
+	docker compose down

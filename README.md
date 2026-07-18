@@ -67,6 +67,11 @@ Docker (API, Streamlit, Prometheus, Grafana):
 docker compose up --build
 ```
 
+Production notes:
+- Configure secrets via environment variables instead of `.env` in hosted environments.
+- Use `OPENAI_API_KEY`, `SEC_USER_AGENT`, `CHROMA_PERSIST_DIR`, `MEMO_DIR`, `AUDIT_LOG_PATH`, `REVIEW_QUEUE_PATH`, and `REVIEW_LOG_PATH`.
+- For container deployments, mount `./data` as a persistent volume and avoid shipping local vector store assets by excluding `data/chroma` from source artifacts.
+
 Deploy: `render.yaml` (Render free tier) or `fly.toml` (Fly.io).
 
 ## Measured results (live AAPL run)

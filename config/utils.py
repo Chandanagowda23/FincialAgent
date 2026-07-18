@@ -13,8 +13,12 @@ import structlog
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from pydantic import BaseModel
 
+from config.logging import init_logging
 from config.settings import Settings, get_settings
 from schemas.state import CostRecord
+
+settings = get_settings()
+init_logging(settings)
 
 logger = structlog.get_logger()
 

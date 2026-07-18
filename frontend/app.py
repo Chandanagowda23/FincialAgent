@@ -120,7 +120,7 @@ with tab_review:
     try:
         items = httpx.get(f"{API}/review/queue", timeout=10.0).json().get("items", [])
     except httpx.HTTPError:
-        path = Path("./data/audit/human_review.jsonl")
+        path = Path(settings.review_queue_path)
         items = (
             [json.loads(x) for x in path.read_text().strip().splitlines()[-50:]]
             if path.exists()

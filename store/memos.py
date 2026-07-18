@@ -7,9 +7,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from config.settings import get_settings
 from schemas.state import GraphState
 
-MEMO_DIR = Path("./data/memos")
+settings = get_settings()
+MEMO_DIR = Path(settings.memo_dir)
 
 
 def save_run(state: GraphState) -> Path:
@@ -74,7 +76,8 @@ def get_run(run_id: str) -> dict[str, Any] | None:
 
 def resolve_review(run_id: str, decision: str, notes: str = "") -> dict[str, Any]:
     """Record human review outcome (approve_alert | dismiss | escalate)."""
-    path = Path("./data/audit/review_decisions.jsonl")
+    settings = get_settings()
+    path = Path(settings.review_log_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     record = {
         "run_id": run_id,
