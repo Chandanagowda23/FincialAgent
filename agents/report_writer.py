@@ -20,23 +20,26 @@ _NUMBER = re.compile(r"(?<!chunk_id=)(?<!\[)\b\d[\d,]*(?:\.\d+)?%?\b")
 
 
 def _enforce_citations(markdown: str, allowed: set[str]) -> str:
-    """Strip or flag sentences that contain numbers without a citation marker."""
+    """Strip or flag sentences that contain numbers without a valid citation marker."""
     lines_out = []
     for line in markdown.splitlines():
         if not _NUMBER.search(line):
             lines_out.append(line)
             continue
+
         cited = re.findall(r"chunk_id=([a-f0-9]+)", line)
-        if cited and all(c in allowed or True for c in cited):
-            # Keep if any citation present on the line
-            if any(c in allowed for c in cited) or cited:
-                lines_out.append(line)
-            else:
-                lines_out.append(line + " <!-- citation-check: verify -->")
-        elif "z=" in line or "delta" in line.lower() or "quant" in line.lower():
-            lines_out.append(line)  # quant-derived lines allowed
+        valid = bool(cited) and all(c in allowed for c in cited)
+        is_quant = "z=" in line or "delta" in line.lower() or "(quant)" in line.lower()
+
+        if valid or is_quant:
+            lines_out.append(line)
+        elif cited:
+            # Numeric claim cites chunk_ids that are not in the retrieval set
+            lines_out.append(
+                f"<!-- removed invalid citation claim: {line[:80]} -->"
+            )
         else:
-            # Drop uncited numeric claim lines (hard rule)
+            # Hard rule: no source, no numeric claim
             lines_out.append(f"<!-- removed uncited numeric claim: {line[:80]} -->")
     return "\n".join(lines_out)
 

@@ -78,3 +78,26 @@ def test_supervisor_default_route():
     assert pipeline[0] == "ingest"
     assert "verifier" in pipeline
     assert pipeline.index("verifier") < pipeline.index("report")
+
+
+def test_enforce_citations_rejects_invalid_and_missing():
+    from agents.report_writer import _enforce_citations
+
+    allowed = {"abc123", "def456"}
+    md = "\n".join(
+        [
+            "Revenue grew 12% [chunk_id=abc123].",
+            "EPS was $9.99 [chunk_id=deadbeef].",
+            "Margins hit 46% with no cite.",
+            "Weekly return z=-2.1 (quant).",
+            "Narrative without numbers is fine.",
+        ]
+    )
+    out = _enforce_citations(md, allowed)
+    assert "Revenue grew 12%" in out
+    assert "invalid citation claim" in out
+    assert "uncited numeric claim" in out
+    assert "Weekly return z=-2.1" in out
+    assert "Narrative without numbers is fine." in out
+    assert "$9.99" not in out or "removed" in out
+    assert "Margins hit 46%" not in out or "removed" in out
