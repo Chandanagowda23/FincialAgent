@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: FinOps
+    folder: FinOps Sentinel
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

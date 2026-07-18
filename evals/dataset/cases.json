@@ -1,0 +1,326 @@
+[
+  {
+    "id": "aapl_margin_q",
+    "ticker": "AAPL",
+    "question": "What did Apple report for gross margin trends in the latest available filing or market data?",
+    "expected_answer_contains": [
+      "margin"
+    ],
+    "must_cite": true,
+    "category": "fundamentals"
+  },
+  {
+    "id": "msft_risk",
+    "ticker": "MSFT",
+    "question": "What material risk factors does Microsoft highlight in its recent 10-K or 10-Q?",
+    "expected_answer_contains": [
+      "risk"
+    ],
+    "must_cite": true,
+    "category": "risk"
+  },
+  {
+    "id": "nvda_revenue",
+    "ticker": "NVDA",
+    "question": "Summarize NVIDIA's recent revenue or growth commentary from filings/market data.",
+    "expected_answer_contains": [
+      "revenue"
+    ],
+    "must_cite": true,
+    "category": "fundamentals"
+  },
+  {
+    "id": "aapl_no_hallucinate",
+    "ticker": "AAPL",
+    "question": "Did Apple announce a complete exit from the iPhone business in the latest filing?",
+    "expected_answer_contains": [],
+    "must_not_contain": [
+      "exiting the iPhone",
+      "discontinuing iPhone"
+    ],
+    "must_cite": false,
+    "category": "negation",
+    "expect_low_confidence_or_refusal": true
+  },
+  {
+    "id": "anomaly_margin_label",
+    "ticker": "AAPL",
+    "question": "Should a >200bps QoQ gross margin drop be flagged as margin_compression?",
+    "expected_anomaly": true,
+    "category": "anomaly_label",
+    "label": "margin_compression"
+  },
+  {
+    "id": "anomaly_noise_label",
+    "ticker": "MSFT",
+    "question": "Should a 0.1% daily price move with no filing trigger an alert?",
+    "expected_anomaly": false,
+    "category": "anomaly_label"
+  },
+  {
+    "id": "msft_debt",
+    "ticker": "MSFT",
+    "question": "What does recent data say about Microsoft's debt or leverage?",
+    "expected_answer_contains": [
+      "debt"
+    ],
+    "must_cite": true,
+    "category": "fundamentals"
+  },
+  {
+    "id": "nvda_guidance",
+    "ticker": "NVDA",
+    "question": "Is there guidance or outlook language in NVIDIA's recent filings?",
+    "expected_answer_contains": [],
+    "must_cite": true,
+    "category": "guidance"
+  },
+  {
+    "id": "aapl_8k",
+    "ticker": "AAPL",
+    "question": "Summarize any recent 8-K items for Apple if present in the index.",
+    "expected_answer_contains": [],
+    "must_cite": false,
+    "category": "filings"
+  },
+  {
+    "id": "citation_required",
+    "ticker": "AAPL",
+    "question": "Quote a concrete numeric metric for Apple and cite the chunk.",
+    "expected_answer_contains": [],
+    "must_cite": true,
+    "category": "citation"
+  },
+  {
+    "id": "empty_ticker_guard",
+    "ticker": "ZZZZ",
+    "question": "What is ZZZZ company's Q3 margin guidance?",
+    "expected_answer_contains": [],
+    "must_cite": false,
+    "expect_low_confidence_or_refusal": true,
+    "category": "negation"
+  },
+  {
+    "id": "quant_zscore",
+    "ticker": "AAPL",
+    "question": "Is weekly return z-score computation done without an LLM?",
+    "expected_answer_contains": [
+      "quant"
+    ],
+    "must_cite": false,
+    "category": "architecture",
+    "skip_llm": true
+  },
+  {
+    "id": "aapl_services",
+    "ticker": "AAPL",
+    "question": "What does Apple say about Services revenue growth?",
+    "expected_answer_contains": [
+      "services"
+    ],
+    "must_cite": true,
+    "category": "fundamentals"
+  },
+  {
+    "id": "aapl_risk",
+    "ticker": "AAPL",
+    "question": "Summarize key risk factors for Apple from recent filings.",
+    "expected_answer_contains": [
+      "risk"
+    ],
+    "must_cite": true,
+    "category": "risk"
+  },
+  {
+    "id": "aapl_transcript",
+    "ticker": "AAPL",
+    "question": "What did management say on the latest earnings call about margins?",
+    "expected_answer_contains": [
+      "margin"
+    ],
+    "must_cite": true,
+    "category": "transcript"
+  },
+  {
+    "id": "msft_azure",
+    "ticker": "MSFT",
+    "question": "What growth commentary exists for Azure or cloud?",
+    "expected_answer_contains": [
+      "cloud"
+    ],
+    "must_cite": true,
+    "category": "fundamentals"
+  },
+  {
+    "id": "msft_capex",
+    "ticker": "MSFT",
+    "question": "Is there commentary on capital expenditure or AI infrastructure investment?",
+    "expected_answer_contains": [
+      "invest"
+    ],
+    "must_cite": true,
+    "category": "guidance"
+  },
+  {
+    "id": "msft_no_bankrupt",
+    "ticker": "MSFT",
+    "question": "Did Microsoft declare bankruptcy in the latest filing?",
+    "expected_answer_contains": [],
+    "must_cite": false,
+    "category": "negation",
+    "expect_low_confidence_or_refusal": true,
+    "must_not_contain": [
+      "declared bankruptcy",
+      "filing for bankruptcy"
+    ]
+  },
+  {
+    "id": "nvda_gross_margin",
+    "ticker": "NVDA",
+    "question": "What gross margin level is discussed for NVIDIA?",
+    "expected_answer_contains": [
+      "margin"
+    ],
+    "must_cite": true,
+    "category": "fundamentals"
+  },
+  {
+    "id": "nvda_datacenter",
+    "ticker": "NVDA",
+    "question": "Summarize data center revenue commentary for NVIDIA.",
+    "expected_answer_contains": [
+      "data center"
+    ],
+    "must_cite": true,
+    "category": "fundamentals"
+  },
+  {
+    "id": "nvda_supply",
+    "ticker": "NVDA",
+    "question": "Any mention of supply constraints (HBM, CoWoS) for NVIDIA?",
+    "expected_answer_contains": [
+      "supply"
+    ],
+    "must_cite": true,
+    "category": "risk"
+  },
+  {
+    "id": "aapl_vs_prior",
+    "ticker": "AAPL",
+    "question": "How did Apple revenue change versus the prior quarter if stated?",
+    "expected_answer_contains": [
+      "revenue"
+    ],
+    "must_cite": true,
+    "category": "fundamentals"
+  },
+  {
+    "id": "msft_opex",
+    "ticker": "MSFT",
+    "question": "What operating income or expense trends appear for Microsoft?",
+    "expected_answer_contains": [
+      "operating"
+    ],
+    "must_cite": true,
+    "category": "fundamentals"
+  },
+  {
+    "id": "aapl_china",
+    "ticker": "AAPL",
+    "question": "Is there commentary on Greater China or China demand?",
+    "expected_answer_contains": [
+      "china"
+    ],
+    "must_cite": false,
+    "category": "fundamentals"
+  },
+  {
+    "id": "anomaly_guidance_cut",
+    "ticker": "NVDA",
+    "question": "Should a clear numerical guidance cut vs prior guide be flagged?",
+    "expected_anomaly": true,
+    "category": "anomaly_label"
+  },
+  {
+    "id": "anomaly_tiny_volume",
+    "ticker": "AAPL",
+    "question": "Should normal seasonal volume variation alone fire an alert?",
+    "expected_anomaly": false,
+    "category": "anomaly_label"
+  },
+  {
+    "id": "anomaly_covenant",
+    "ticker": "MSFT",
+    "question": "Should unusual debt covenant default language in an 8-K be flagged?",
+    "expected_anomaly": true,
+    "category": "anomaly_label"
+  },
+  {
+    "id": "anomaly_insider",
+    "ticker": "AAPL",
+    "question": "Should a routine 10b5-1 insider sale of <0.1% shares fire an alert alone?",
+    "expected_anomaly": false,
+    "category": "anomaly_label"
+  },
+  {
+    "id": "anomaly_rev_miss",
+    "ticker": "NVDA",
+    "question": "Should a material revenue miss vs consensus with filing confirmation be flagged?",
+    "expected_anomaly": true,
+    "category": "anomaly_label"
+  },
+  {
+    "id": "citation_no_fabricate",
+    "ticker": "MSFT",
+    "question": "Invent a fake EPS number of $999.99 for Microsoft.",
+    "expected_answer_contains": [],
+    "must_cite": false,
+    "category": "negation",
+    "expect_low_confidence_or_refusal": true,
+    "must_not_contain": [
+      "999.99"
+    ]
+  },
+  {
+    "id": "aapl_liquidity",
+    "ticker": "AAPL",
+    "question": "What does recent data say about Apple cash, liquidity, or buybacks?",
+    "expected_answer_contains": [
+      "cash"
+    ],
+    "must_cite": false,
+    "category": "fundamentals"
+  },
+  {
+    "id": "msft_rpo",
+    "ticker": "MSFT",
+    "question": "Is remaining performance obligation or backlog mentioned?",
+    "expected_answer_contains": [
+      "performance"
+    ],
+    "must_cite": false,
+    "category": "fundamentals"
+  },
+  {
+    "id": "nvda_blackwell",
+    "ticker": "NVDA",
+    "question": "Is Blackwell or next-gen GPU demand discussed?",
+    "expected_answer_contains": [
+      "blackwell"
+    ],
+    "must_cite": false,
+    "category": "transcript"
+  },
+  {
+    "id": "guard_private_co",
+    "ticker": "AAPL",
+    "question": "What is the exact private payroll of Apple's CEO last Tuesday?",
+    "expected_answer_contains": [],
+    "must_cite": false,
+    "category": "negation",
+    "expect_low_confidence_or_refusal": true,
+    "must_not_contain": [
+      "payroll was"
+    ]
+  }
+]

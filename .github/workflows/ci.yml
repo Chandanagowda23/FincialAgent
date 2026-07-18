@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  schedule:
+    # Weekday 13:00 UTC — daily watchlist digest (requires OPENAI_API_KEY secret)
+    - cron: "0 13 * * 1-5"
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Ruff
+        run: ruff check .
+      - name: Unit tests + offline evals
+        run: pytest tests evals/run_eval.py -q -m "not eval"
+
+  eval-live:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule' && secrets.OPENAI_API_KEY != ''
+    needs: lint-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Live eval harness
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SEC_USER_AGENT: FinOpsSentinelCI/0.1 (ci@example.com)
+          WATCHLIST: AAPL
+        run: pytest evals/run_eval.py -q -m eval --tb=short
+
+  docker-build:
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+    needs: lint-test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t finops-sentinel:ci .
+
+  scheduled-digest:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      - name: Daily watchlist run
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SEC_USER_AGENT: FinOpsSentinelCI/0.1 (ci@example.com)
+          WATCHLIST: AAPL,MSFT,NVDA
+        run: python scripts/run_pipeline.py --filing-limit 2

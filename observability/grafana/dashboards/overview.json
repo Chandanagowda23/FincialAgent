@@ -1,0 +1,44 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    {
+      "type": "stat",
+      "title": "Cost savings % (latest)",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "targets": [{ "expr": "finops_cost_savings_pct", "refId": "A" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Pipeline latency",
+      "gridPos": { "h": 8, "w": 12, "x": 6, "y": 0 },
+      "targets": [{ "expr": "rate(finops_pipeline_latency_seconds_sum[5m])", "refId": "A" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Runs by action",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [{ "expr": "sum by (action) (rate(finops_alerts_total[5m]))", "refId": "A" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Agent errors",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [{ "expr": "sum by (step) (rate(finops_agent_errors_total[5m]))", "refId": "A" }]
+    },
+    {
+      "type": "text",
+      "title": "Notes",
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 16 },
+      "options": {
+        "mode": "markdown",
+        "content": "Scrape `GET /metrics` on the FastAPI service. Pair with LangSmith for per-node traces when `LANGSMITH_TRACING=true`."
+      }
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["finops", "agents"],
+  "title": "FinOps Sentinel Overview",
+  "uid": "finops-overview",
+  "version": 2
+}

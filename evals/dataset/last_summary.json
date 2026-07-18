@@ -1,0 +1,21 @@
+{
+  "as_of": "2026-07-18",
+  "live_aapl_api_run": {
+    "run_id": "cf51a46e-1ac3-41e9-a603-a22889e88727",
+    "action": "discard",
+    "findings": 2,
+    "cost_usd": 0.020955,
+    "cost_savings_pct": 26.0,
+    "errors": []
+  },
+  "offline_eval": {
+    "n_cases": 34,
+    "anomaly_label_cases": 7,
+    "unit_tests_passed": 10
+  },
+  "services": {
+    "api": "http://127.0.0.1:8000",
+    "ui": "http://127.0.0.1:8501",
+    "metrics": "http://127.0.0.1:8000/metrics"
+  }
+}
