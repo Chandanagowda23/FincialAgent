@@ -21,11 +21,8 @@ class VerifierOutput(BaseModel):
     overall_notes: str = ""
 
 
-def _claim_supported_by_citations(claim: Claim, chunk_ids: set[str], excerpts: dict[str, str]) -> bool:
+def _has_valid_citation(claim: Claim, chunk_ids: set[str]) -> bool:
     """Hard rule helpers before LLM adjudication."""
-    if not claim.citation_ids and claim.numeric:
-        # Pure quant claims allowed without chunk citation
-        return True
     if not claim.citation_ids:
         return False
     return any(cid in chunk_ids for cid in claim.citation_ids)
@@ -56,19 +53,38 @@ def verifier_node(state: GraphState) -> dict:
         try:
             llm = get_llm("strong")  # strong model for adjudication
             for finding in state.findings:
-                # Layer 1+4: deterministic no-source-no-claim filter
+                # Layer 1+4: deterministic claim filtering before LLM verification
                 surviving_claims: list[Claim] = []
                 unsupported: list[str] = []
                 for claim in finding.claims:
-                    ok = _claim_supported_by_citations(claim, chunk_ids, excerpts)
-                    if not ok and not claim.citation_ids:
-                        # Allow quant-only narrative without numbers if non-numeric
-                        if claim.numeric:
-                            unsupported.append(claim.claim_id)
-                            claim.verified = False
-                            claim.verification_notes = "numeric claim missing citation"
-                            continue
+                    if claim.citation_ids and not _has_valid_citation(claim, chunk_ids):
+                        unsupported.append(claim.claim_id)
+                        claim.verified = False
+                        claim.verification_notes = "invalid citation ids"
+                        continue
+
+                    if not claim.citation_ids and not claim.numeric:
+                        unsupported.append(claim.claim_id)
+                        claim.verified = False
+                        claim.verification_notes = "claim missing citation"
+                        continue
+
                     surviving_claims.append(claim)
+
+                if not surviving_claims and not finding.quant_signal_ids:
+                    finding.claims = []
+                    finding.confidence = 0.0
+                    updated_findings.append(finding)
+                    verifications.append(
+                        VerificationResult(
+                            finding_id=finding.finding_id,
+                            approved=False,
+                            confidence_adjusted=0.0,
+                            unsupported_claims=unsupported,
+                            notes="no grounded claims or quant signals",
+                        )
+                    )
+                    continue
 
                 cite_block = "\n".join(
                     f"[{cid}] {excerpts[cid][:400]}" for cid in chunk_ids if cid in excerpts
@@ -141,6 +157,7 @@ Source chunks:
                     "ticker": state.event.ticker,
                     "approved": sum(1 for v in verifications if v.approved),
                     "total": len(verifications),
+                    "unsupported_claims": sum(len(v.unsupported_claims) for v in verifications),
                 }
             )
 

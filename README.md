@@ -43,9 +43,7 @@ flowchart TD
 
 1. Retrieval grounding — claims carry `chunk_id`s  
 2. Structured output validation — Pydantic + retry  
-3. Citation enforcement — Report Writer strips uncited numeric lines  
-4. Cross-agent verification — Verifier re-checks claims (strong model)  
-5. Confidence gating — discard / human review / alert  
+3. Citation enforcement — Report Writer strips uncited numeric lines and flags invalid citations in the generated memo
 6. Eval regression — 34 labeled cases in CI  
 
 ## Quick start

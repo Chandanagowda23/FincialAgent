@@ -39,6 +39,12 @@ ALERTS = Counter(
     ["action"],
 )
 
+HALLUCINATION_FLAGS = Counter(
+    "finops_hallucination_flags_total",
+    "Detected hallucination-related events",
+    ["type"],
+)
+
 
 def record_run(
     *,
@@ -50,6 +56,7 @@ def record_run(
     savings_pct: float | None,
     findings: list,
     errors: list[str],
+    unsupported_claims: int = 0,
 ) -> None:
     PIPELINE_RUNS.labels(ticker=ticker, action=action or "none", status=status).inc()
     PIPELINE_LATENCY.observe(latency_s)
@@ -57,6 +64,7 @@ def record_run(
     if savings_pct is not None:
         COST_SAVINGS.set(savings_pct)
     ALERTS.labels(action=action or "none").inc()
+    HALLUCINATION_FLAGS.labels(type="unsupported_claims").inc(unsupported_claims)
     for f in findings:
         cat = getattr(f, "category", None) or (f.get("category") if isinstance(f, dict) else "other")
         FINDINGS.labels(ticker=ticker, category=str(cat)).inc()

@@ -126,5 +126,6 @@ def run_pipeline(
         savings_pct=state.cost_savings_pct,
         findings=state.findings,
         errors=state.errors,
+        unsupported_claims=sum(len(v.unsupported_claims) for v in state.verifications),
     )
     return state
