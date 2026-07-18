@@ -74,6 +74,18 @@ Production notes:
 
 Deploy: `render.yaml` (Render free tier) or `fly.toml` (Fly.io).
 
+## Published repository
+
+The project is published to GitHub:
+
+- https://github.com/Chandanagowda23/FinOpsSentinel
+
+## Release note
+
+- Updated production deployment and startup artifacts
+- Added structured logging, container entrypoint, and Kubernetes manifest
+- Improved config-driven audit/review persistence and deployment readiness
+
 ## Measured results (live AAPL run)
 
 | Metric | Result |
